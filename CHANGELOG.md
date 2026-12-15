@@ -2,6 +2,12 @@
 
 All notable changes to the `book-writer` skill will be documented in this file.
 
+## v3.1.0 — 2026-12-15
+
+### Added
+- **Study guides and exam notes:** a new genre and `study_guide_craft.md`. It covers scope questions before outlining (notes or full book, syllabus, exam date and pattern), past-question research, a fixed topic skeleton, a linked past question index with page numbers, accuracy gates for rewrites, and print layout checks.
+- **Illustration workflow:** `illustration_workflow.md` plans every figure with exact labels, chooses an image model or vector drawing per figure, keeps captions out of images, and reviews each generated image label by label before it enters the book.
+
 ## v3.0.0 — 2026-11-21
 
 A major release focused on writing that sounds human, stories that stay consistent, and tools any author can use.

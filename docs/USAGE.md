@@ -45,8 +45,9 @@ FICTION
 NON-FICTION
  13. Narrative History      15. Popular Science / Tech History
  14. Biography / Memoir     16. Business / Self-Help / How-To
+                            17. Study Guide / Exam Notes
 
- 17. Other — describe it
+ 18. Other — describe it
 ```
 
 **You:** *"2 — Historical Fiction."*

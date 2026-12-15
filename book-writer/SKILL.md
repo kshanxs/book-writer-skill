@@ -13,6 +13,7 @@ description: |
  - Compiling a manuscript or exporting it to Word or EPUB
  - Writing a blurb, synopsis, query letter, or logline
  - Starting a spinoff, companion book, prequel, or side story
+ - Writing study guides, exam notes, revision guides, or textbooks from a syllabus, with past question indexes and labelled diagrams
  - Any request involving book chapters, manuscripts, or story development
 
  Provides specialized guidelines to write like a master author while maintaining an automated book memory bank to preserve context across sessions. Includes children's book writing, parallel chapter workflows, and multi-genre support.
@@ -45,6 +46,8 @@ This skill has many reference files. Do NOT pre-load them all. Use **lazy loadin
 | `references/opening_chapter_checklist.md` | Only when reviewing Chapter 1 |
 | `references/query_letter_guide.md` | Only when user asks for blurb, synopsis, or query letter |
 | `references/popscience_history_rules.md` | Writing or reviewing popular-science, technical history, or narrative non-fiction |
+| `references/study_guide_craft.md` | Only for study guides, exam notes, revision guides, or textbooks |
+| `references/illustration_workflow.md` | Only when planning, generating, or reviewing labelled diagrams and figures |
 | `Core/world_gita.md` (or `tech_gita.md`) | Reading world technology, magic, or lore rules |
 | Template files | Only when generating the specific document |
 
@@ -190,6 +193,13 @@ When the user asks to humanize, de-AI, remove em dashes, match their voice, or a
 4. Snapshot the chapter, make the smallest useful edits, then audit again to confirm one pattern did not turn into another.
 5. For an important chapter, offer a cold read using `references/cold_reader.md`.
 6. Never promise that text will pass an AI detector, and never use these tools to hide AI use from a publisher.
+
+### 11. Study Guides, Exam Notes & Textbooks
+When the book teaches a syllabus or prepares readers for an exam:
+1. Read `references/study_guide_craft.md` and settle scope first: notes or a full book, the exact syllabus, the exam date and the exam pattern. Never assume a full book when the reader asked for notes.
+2. Research past questions alongside the subject, and write each topic to the fixed skeleton in that file. Skip the Scene Tension Map, dialogue passes, and cold reads.
+3. For diagrams, read `references/illustration_workflow.md`. Plan each figure with exact labels, pick an image model or vector drawing per figure, and review every generated image label by label before it enters the book.
+4. Before a restyle or redesign, build it separately and let the author compare both versions.
 
 ## Boundary Protocol (Synergy with Research Dojo)
 When operating in a project with both `book-writer` and `research-dojo` installed:

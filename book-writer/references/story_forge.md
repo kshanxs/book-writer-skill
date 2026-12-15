@@ -128,8 +128,9 @@ NON-FICTION
  14. Biography / Memoir — a real person's life
  15. Popular Science / Technology History
  16. Business / Self-Help / How-To
+ 17. Study Guide / Exam Notes / Textbook
 
- 17. Other — describe it
+ 18. Other — describe it
 ```
 
 Accept any answer — a number, a genre name, a mix (e.g., "historical fantasy"), or a free description.
@@ -143,6 +144,8 @@ Accept any answer — a number, a genre name, a mix (e.g., "historical fantasy")
 **If the user picks 11:** use `references/childrens_book_craft.md`.
 
 **If the user picks 13, 14, or 15:** use `references/popscience_history_rules.md` where it fits the book.
+
+**If the user picks 17:** use `references/study_guide_craft.md`, and ask its scope questions (notes or full book, syllabus, exam date, exam pattern) before outlining. Use `references/illustration_workflow.md` when the book needs diagrams.
 
 **After the genre is settled:** make the one-time companion skill offer described in Workflow 1, step 0a of `SKILL.md`.
 
