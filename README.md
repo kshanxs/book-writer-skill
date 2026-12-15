@@ -6,7 +6,7 @@
 
 Plan it, draft it, revise it, and get it ready to publish, with characters and plots that stay consistent from the first chapter to the last.
 
-[![Version](https://img.shields.io/badge/version-3.0.0-8957e5?style=flat-square)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.1.0-8957e5?style=flat-square)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea043?style=flat-square)](./LICENSE)
 [![Docs](https://img.shields.io/badge/docs-usage_guide-f78166?style=flat-square)](./docs/USAGE.md)
 
