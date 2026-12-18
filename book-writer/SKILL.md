@@ -14,6 +14,7 @@ description: |
  - Writing a blurb, synopsis, query letter, or logline
  - Starting a spinoff, companion book, prequel, or side story
  - Writing study guides, exam notes, revision guides, or textbooks from a syllabus, with past question indexes and labelled diagrams
+ - Laying out a print-ready PDF: a topic per page, full pages, figures with their answers, and a page-fill check
  - Any request involving book chapters, manuscripts, or story development
 
  Provides specialized guidelines to write like a master author while maintaining an automated book memory bank to preserve context across sessions. Includes children's book writing, parallel chapter workflows, and multi-genre support.
@@ -48,6 +49,8 @@ This skill has many reference files. Do NOT pre-load them all. Use **lazy loadin
 | `references/popscience_history_rules.md` | Writing or reviewing popular-science, technical history, or narrative non-fiction |
 | `references/study_guide_craft.md` | Only for study guides, exam notes, revision guides, or textbooks |
 | `references/illustration_workflow.md` | Only when planning, generating, or reviewing labelled diagrams and figures |
+| `references/print_layout.md` | Building or fixing a printed PDF layout (study guides, illustrated non-fiction) |
+| `references/reading_author_requests.md` | When a request is short, informal, or points to earlier work ("same as last time") |
 | `Core/world_gita.md` (or `tech_gita.md`) | Reading world technology, magic, or lore rules |
 | Template files | Only when generating the specific document |
 
@@ -200,6 +203,8 @@ When the book teaches a syllabus or prepares readers for an exam:
 2. Research past questions alongside the subject, and write each topic to the fixed skeleton in that file. Skip the Scene Tension Map, dialogue passes, and cold reads.
 3. For diagrams, read `references/illustration_workflow.md`. Plan each figure with exact labels, pick an image model or vector drawing per figure, and review every generated image label by label before it enters the book.
 4. Before a restyle or redesign, build it separately and let the author compare both versions.
+5. For the PDF, read `references/print_layout.md`, copy `assets/print-notes/Book/` into the project root and write the notes in Typst. Every topic starts on a new page, every page is full, and figures stay with their answers. After each build, run `python3 Book/page_fill.py Book/main.typ` and fix what it reports before showing the author.
+6. Short or informal requests ("same as last time", "page completely filled") have precise meanings. Check `references/reading_author_requests.md` before asking a question that earlier work already answers.
 
 ## Boundary Protocol (Synergy with Research Dojo)
 When operating in a project with both `book-writer` and `research-dojo` installed:

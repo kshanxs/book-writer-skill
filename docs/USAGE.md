@@ -515,6 +515,25 @@ python3 book-memory-bank/Production/Scripts/book.py check
 
 ---
 
+## Study Guides & Exam Notes
+
+**You:** *"Make exam notes from this syllabus, enough for overnight preparation, not a complete book."*
+
+> AI settles the scope (syllabus, exam pattern, exam date), says how many pages to expect, researches past questions, and writes question-led notes: each past question in a box with its answer directly below, then the likely questions, a one-mark bank and a last-hour sheet.
+
+**You:** *"Same PDF structure as my last notes. New topic from the top of the page, and fill every page."*
+
+> AI reuses the earlier book's layout and diagram style, builds the PDF from the Typst template in `assets/print-notes/`, and runs the page-fill check after every build. Short pages are filled with real content from the same topic, and figures stay with their answers.
+
+```bash
+typst compile --root . Book/main.typ Manuscript/BOOK.pdf
+python3 Book/page_fill.py Book/main.typ --budget 40
+```
+
+The check lists every page that spills, ends short, leaves a gap or is blank, with the topic it belongs to. See [the template's guide](../book-writer/assets/print-notes/README.md).
+
+---
+
 ## Your Project README
 
 A `README.md` is generated in your project root on initialization — title, badges, scope table, characters, progress tracker, and sources. The progress tracker updates automatically as chapters are written.
@@ -562,6 +581,8 @@ A `README.md` is generated in your project root on initialization — title, bad
 | `"Write a query letter"` | Generates query letter from memory bank |
 | `"Give me a logline"` | 25–30 word high-concept sentence |
 | `"What chapter are we on?"` | AI reports current progress |
+| `"Make exam notes from my syllabus"` | Study guide with past questions, answers and a linked index |
+| `"Every page should be full"` | Runs the page-fill check and fills or trims each flagged topic |
 | `"In this scene, [speaker] calls him just '[name]'"` | Override address register for a scene |
 
 ---
@@ -602,5 +623,6 @@ Everything this skill can do, at a glance:
 | **Memory** | Automatic Book Memory Bank — projectbrief, story structure, characters/world, active context, progress, style guide |
 | **Updates** | Auto-triggered after chapters, outlines, or on-demand; comprehensive audit with file-by-file change reports |
 | **Compilation** | Safe Word and EPUB export on Mac, Linux, and Windows |
+| **Study Guides** | Exam notes with past question index, print-ready Typst template, page-fill check, illustration workflow |
 | **Documentation** | Auto-generated README with badges, progress tracking, scope table, character list, sources |
 

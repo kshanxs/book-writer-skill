@@ -2,6 +2,18 @@
 
 All notable changes to the `book-writer` skill will be documented in this file.
 
+## v3.2.0 — 2026-12-18
+
+### Added
+- **Print layout:** `print_layout.md` sets the page rules authors ask for once they see a draft: every topic starts at the top of a page, every page is full, figures stay with their answers, each question is followed by its answer, and the page budget is a ceiling. It explains how to close a short page with real content, how to fix a spill, and the build-measure-fix loop.
+- **Print notes template:** `assets/print-notes/` is a Typst template for exam notes: cover, two-column contents, running header and footer, question boxes with their answers, inline numbered figures, matching side-by-side cards, one-mark questions and page numbers printed from labels.
+- **Page-fill check:** `page_fill.py` renders the book, measures how full each page is, names the topic on each page, and flags spills, short topic endings, gaps and blank pages. It needs only Python and Typst.
+- **Reading the author's requests:** `reading_author_requests.md` explains what short, informal requests usually mean ("same as last time", "page completely filled", "not a complete book"), when to ask and when to infer from earlier work, and the defaults to pick.
+
+### Changed
+- `study_guide_craft.md` now asks for a size estimate before drafting, offers a question-led shape for overnight notes, drops past questions outside the syllabus, and explains how to research with several agents and check their output. Its print section no longer floats figures or lets a new topic start mid-page.
+- `illustration_workflow.md` adds reusing an earlier book's plan, checking that two accounts really have separate quotas, telling quota errors from capacity errors, previewing SVGs with Typst, and cropping captions out of existing images.
+
 ## v3.1.0 — 2026-12-15
 
 ### Added
