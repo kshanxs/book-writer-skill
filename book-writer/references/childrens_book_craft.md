@@ -100,6 +100,8 @@ Place strong, meaningful words at rhyme positions — never weak words like "the
 
 ## Illustration Notes
 
+For page count, spreads, trim size, bleed, safe areas and type size in the printed book, see the picture book section of `print_layout.md`.
+
 When writing children's books, include per-page illustration guidance for artists.
 
 ### What to Describe

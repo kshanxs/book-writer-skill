@@ -21,11 +21,12 @@ On Windows, use `python` or `py` in place of `python3`.
 | `voice my_writing.md` | Learns your style so your habits are not flagged |
 | `continuity` | Compares the chapters with `Core/continuity_ledger.md` |
 | `lint` | Runs Vale and Harper if you have them |
-| `export docx`, `epub`, or `all` | Builds the book. Add `--draft` to allow research flags |
+| `export docx`, `epub`, `pdf`, or `all` | Builds the book. Add `--draft` to allow research flags |
+| `export pdf --trim 6x9 --style nonfiction` | Print-ready PDF at a trim size, with fiction, non-fiction or early-reader conventions, and a report of layout problems |
 
 Checks never edit your chapters. To stop a check from flagging something, add its name to `Style/audit_ignore.txt`.
 
-Python 3.8+ is the only requirement for checks. Export needs [Pandoc](https://pandoc.org/installing.html). [Vale](https://vale.sh), [Harper](https://github.com/Automattic/harper), and [EPUBCheck](https://www.w3.org/publishing/epubcheck/) are optional.
+Python 3.8+ is the only requirement for checks. Export needs [Pandoc](https://pandoc.org/installing.html); the print PDF also needs [Typst](https://typst.app/open-source/). [Vale](https://vale.sh), [Harper](https://github.com/Automattic/harper), and [EPUBCheck](https://www.w3.org/publishing/epubcheck/) are optional.
 
 For an EPUB cover, save `cover.jpg` or `cover.png` in `Manuscript/`.
 
