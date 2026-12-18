@@ -19,7 +19,8 @@ book-memory-bank/
 │   └── audit_ignore.txt         Things the prose audit should skip
 └── Production/
     ├── AI_Generation/           Cover prompt templates
-    ├── Scripts/                 Book Tools, plus Word and EPUB export
+    ├── Print/                   Typst template for the print-ready PDF
+    ├── Scripts/                 Book Tools, plus Word, EPUB and PDF export
     └── Vale/                    Optional style rules for Vale
 ```
 

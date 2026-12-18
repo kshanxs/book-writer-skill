@@ -24,6 +24,18 @@ Record the answers in `Core/projectbrief.md` and a short `Outlines/Notes_Format.
 | Revision notes with weeks to go | Topic-led (Section 3) | Several pages per topic, set by the marks per question |
 | Course companion or textbook | Chapters | As long as the syllabus needs |
 
+**What study-guide requests usually mean** (general phrases are in `reading_author_requests.md`):
+
+| The author says | It usually means | Default action |
+|---|---|---|
+| "Not a complete book", "just notes", "enough for the exam" | Notes size | Question-led notes; a later scope answer wins over an earlier "a good book" |
+| "Enough for overnight preparation" | Readable in one evening | About 30 to 40 pages for one paper, with a last-hour sheet |
+| "Solve the past questions", "find the important questions" | Past papers answered at exam length, plus likely questions | Section 2, then question boxes with answers |
+| "Mark them next to the topic", "list them after the contents and link the pages" | A linked past question index and topic tags | Section 5 |
+| "Our motive is the syllabus, not the past papers" | Syllabus defines scope | Drop out-of-syllabus questions and parts |
+| "Question, then the answer below it, no redundancy" | One answer per question, each fact once | Remove repeated summary boxes |
+| "New topic from the top of the page", "fill every page" | Page-by-page layout | `print_layout.md`, study-guide rules |
+
 ## 2. Research the Exam, Not Only the Subject
 
 - **The syllabus defines the scope; past questions set the priorities.** Collect past papers for the exact course code first, then papers from institutions that teach the same syllabus. Record each question word for word with source, year, question number and marks.

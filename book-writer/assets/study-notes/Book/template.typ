@@ -74,7 +74,7 @@
     just-unit.update(n == 1)
     if n <= 2 {
       // Page geometry travels with each marker so the checker needs no settings.
-      context [#metadata((page: here().page(), level: n, title: plain(it.body),
+      context [#metadata((page: here().page(), level: n, title: plain(it.body), profile: "notes",
         height: page.height / 1pt, top: margin.top / 1pt, bottom: margin.bottom / 1pt))<bw-topic>]
     }
     block(sticky: true, width: 100%, above: if n <= 2 { 0pt } else { 16pt }, below: 8pt)[

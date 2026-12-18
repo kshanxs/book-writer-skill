@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Page-fill check for a Typst book built on template.typ. Standard library only.
+"""Page-fill check for a Typst book built on the skill's print templates. Standard library only.
 
 Renders every page to a small PNG with Typst, measures how far down the text area the
-content reaches, maps each page to its topic and flags:
+content reaches, maps each page to its chapter or topic and flags:
 
-  SPILL  a topic's last page holds only a few carried-over lines
-  SHORT  a topic's last page ends well above the bottom margin
-  GAP    a page inside a topic ends early, because a block that cannot split
-         (question box, figure, table row) was pushed to the next page
-  BLANK  a page with nothing on it
+  SPILL  a chapter's or topic's last page holds only a few carried-over lines
+  SHORT  a topic's last page ends well above the bottom margin (study notes only;
+         a short last page is normal at the end of a novel chapter)
+  GAP    a page inside a chapter or topic ends early, because something that cannot
+         split (a figure, box or table row) was pushed to the next page
+  BLANK  a page with nothing on it, other than the blank left-hand page before a
+         chapter that starts on a right-hand page
 
-Cover and contents pages, and pages marked with #nofill() in the text, are not checked.
+Title, copyright, contents and other front matter, and pages marked with #nofill(), are
+not checked. The template sets the profile ("trade" or "notes"), which sets the limits.
 
-  python3 Book/page_fill.py Book/main.typ [--root .] [--min 0.8] [--spill 0.25] [--budget 40]
+  python3 book-memory-bank/Production/Scripts/page_fill.py Book/main.typ [--budget 40]
 
 Exit codes: 0 no problems, 1 problems found or over budget, 2 Typst missing or the build failed.
 """
@@ -27,10 +30,15 @@ import tempfile
 import zlib
 from pathlib import Path
 
+PROFILES = {
+    "notes": {"minimum": 0.8, "spill": 0.25, "short": True},
+    "trade": {"minimum": 0.85, "spill": 0.1, "short": False},
+}
+
 ADVICE = {
-    "SPILL": "trim wordy lines in the topic, or add enough real content to make the extra page worth it",
+    "SPILL": "trim a few wordy lines from the chapter or topic, or (study notes) add enough real content to earn the page",
     "SHORT": "add a question, worked example, comparison table or one-liners that belong to this topic, or trim it",
-    "GAP": "a block that cannot split was pushed to the next page: shorten it, narrow a figure slightly or move it within its own answer",
+    "GAP": "something that cannot split was pushed to the next page: shorten it, narrow a figure slightly or move it within its own section",
     "BLANK": "remove the empty page (usually a forced page break)",
 }
 
@@ -108,8 +116,12 @@ def page_fill(rows, top, bottom, dark=200, min_pixels=2):
     return 0.0 if last is None else round((last + 1 - top) / (bottom - top), 2)
 
 
-def classify(fills, markers, nofill, minimum=0.8, spill=0.25):
+def classify(fills, markers, nofill, minimum=None, spill=None, profile=None):
     """Return one (page, fill, topic, flag) row per page. `fills` maps page number to fill."""
+    profile = profile or (markers[0].get("profile", "notes") if markers else "notes")
+    limits = PROFILES.get(profile, PROFILES["notes"])
+    minimum = limits["minimum"] if minimum is None else minimum
+    spill = limits["spill"] if spill is None else spill
     starts = {}
     for marker in markers:
         starts.setdefault(marker["page"], []).append(marker["title"])
@@ -122,8 +134,12 @@ def classify(fills, markers, nofill, minimum=0.8, spill=0.25):
         topic = " / ".join(starts[owner]) if owner else ""
         following = [start for start in owners if start > page]
         end = (following[0] - 1) if following else last_page
+        recto_pad = (profile == "trade" and following and end % 2 == 0 and fills.get(end) == 0
+                     and end > (owner or 0))
+        if recto_pad:  # the blank left-hand page before a right-hand chapter start
+            end -= 1
         flag = ""
-        if page in nofill or owner is None:
+        if page in nofill or owner is None or (recto_pad and page == end + 1):
             flag = "skip"
         elif fill == 0:
             flag = "BLANK"
@@ -131,7 +147,7 @@ def classify(fills, markers, nofill, minimum=0.8, spill=0.25):
             flag = "GAP"
         elif page == end and page > owner and fill < spill:
             flag = "SPILL"
-        elif page == end and fill < minimum:
+        elif page == end and fill < minimum and limits["short"]:
             flag = "SHORT"
         report.append((page, fill, topic, flag))
     return report
@@ -175,8 +191,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Check that every page of a Typst book is filled.")
     parser.add_argument("main", type=Path, help="the book's main .typ file")
     parser.add_argument("--root", type=Path, default=Path("."), help="Typst project root (default: current folder)")
-    parser.add_argument("--min", type=float, default=0.8, help="lowest acceptable fill for a page (default 0.8)")
-    parser.add_argument("--spill", type=float, default=0.25, help="a last page below this is a spill (default 0.25)")
+    parser.add_argument("--min", type=float, help="lowest acceptable fill for a page (notes 0.8, trade 0.85)")
+    parser.add_argument("--spill", type=float, help="a last page below this is a spill (notes 0.25, trade 0.1)")
     parser.add_argument("--budget", type=int, help="most pages the book may have")
     parser.add_argument("--ppi", type=int, default=24, help="render resolution (default 24)")
     parser.add_argument("--all", action="store_true", help="list every page, not only problems")

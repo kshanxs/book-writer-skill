@@ -5,13 +5,15 @@ All notable changes to the `book-writer` skill will be documented in this file.
 ## v3.2.0 — 2026-12-18
 
 ### Added
-- **Print layout:** `print_layout.md` sets the page rules authors ask for once they see a draft: every topic starts at the top of a page, every page is full, figures stay with their answers, each question is followed by its answer, and the page budget is a ceiling. It explains how to close a short page with real content, how to fix a spill, and the build-measure-fix loop.
-- **Print notes template:** `assets/print-notes/` is a Typst template for exam notes: cover, two-column contents, running header and footer, question boxes with their answers, inline numbered figures, matching side-by-side cards, one-mark questions and page numbers printed from labels.
-- **Page-fill check:** `page_fill.py` renders the book, measures how full each page is, names the topic on each page, and flags spills, short topic endings, gaps and blank pages. It needs only Python and Typst.
-- **Reading the author's requests:** `reading_author_requests.md` explains what short, informal requests usually mean ("same as last time", "page completely filled", "not a complete book"), when to ask and when to infer from earlier work, and the defaults to pick.
+- **Print-ready PDF for any book:** `book.py export pdf` sets the Markdown chapters with a new trade-book template (`Production/Print/trade.typ`): title and copyright pages, the first chapter on a right-hand page numbered 1, chapter openers, running heads, visible scene breaks, widow and orphan control, and any trim size. `--style` picks fiction, non-fiction or early-reader conventions, and `--recto` starts every chapter on a right-hand page. Needs Pandoc and Typst.
+- **Print layout guide:** `print_layout.md` covers choosing the trim size, margins and bleed, the rules every printed book follows, rules for novels, non-fiction, study guides, picture books, early readers, poetry and cookbooks, what print-on-demand services require, and what does not carry over to ebooks.
+- **Page-fill check:** `page_fill.py` (Book Tools) renders the book, maps each page to its chapter or topic, and flags stranded chapter endings, gaps, stray blank pages and, for study notes, short pages. `export pdf` runs it automatically. Standard library only.
+- **Study notes template:** `assets/study-notes/` is a Typst template for exam notes and workbooks: question boxes with their answers, inline numbered figures, matching cards and page numbers printed from labels.
+- **Reading the author's requests:** `reading_author_requests.md` explains what informal requests usually mean across genres ("it drags", "make it punchier", "print ready", "same as last time"), which level of editing each asks for, when to ask and when to act, genre length defaults, and how to report back.
 
 ### Changed
 - `study_guide_craft.md` now asks for a size estimate before drafting, offers a question-led shape for overnight notes, drops past questions outside the syllabus, and explains how to research with several agents and check their output. Its print section no longer floats figures or lets a new topic start mid-page.
+- `SKILL.md` points every workflow to the request guide, and Compilation to the PDF export. `childrens_book_craft.md` links to the picture book layout rules.
 - `illustration_workflow.md` adds reusing an earlier book's plan, checking that two accounts really have separate quotas, telling quota errors from capacity errors, previewing SVGs with Typst, and cropping captions out of existing images.
 
 ## v3.1.0 — 2026-12-15

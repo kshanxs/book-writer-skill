@@ -1,6 +1,6 @@
-# Print Notes Template
+# Study Notes Template
 
-A Typst template for study guides and exam notes that readers print and revise from, plus a check that every page is filled. The layout rules behind it are in [print_layout.md](../../references/print_layout.md).
+A Typst template for study guides, exam notes and revision books that readers print and revise from. For novels, memoir and general non-fiction, use `book.py export pdf` instead, which sets Markdown chapters with `Production/Print/trade.typ`. The layout rules behind it are in [print_layout.md](../../references/print_layout.md).
 
 ## Set Up
 
@@ -9,10 +9,10 @@ Copy the `Book/` folder into the project root, then build and check from the pro
 ```bash
 mkdir -p Manuscript
 typst compile --root . Book/main.typ Manuscript/BOOK.pdf
-python3 Book/page_fill.py Book/main.typ --budget 40
+python3 book-memory-bank/Production/Scripts/page_fill.py Book/main.typ --budget 40
 ```
 
-Needs [Typst](https://typst.app/open-source/); tested with Typst 0.15. The checker needs only Python 3.8+ besides Typst.
+Needs [Typst](https://typst.app/open-source/); tested with Typst 0.15. The page-fill check is part of Book Tools in `book-memory-bank/Production/Scripts/` and needs only Python 3.8+ besides Typst.
 
 | File | What it is |
 |---|---|
@@ -20,7 +20,6 @@ Needs [Typst](https://typst.app/open-source/); tested with Typst 0.15. The check
 | `Book/main.typ` | Cover, contents and the list of chapter files |
 | `Book/00_guide.typ` | How to use the notes and the past question index |
 | `Book/01_unit1.typ` | A sample unit: question boxes, a figure, cards, a callout and a one-mark question |
-| `Book/page_fill.py` | Reports pages that end early, spill or break a topic |
 | `Book/figures/` | Figures, as SVG or PNG |
 
 The sample topics are deliberately short, so the checker reports them. Replace them with the real notes.
@@ -45,7 +44,7 @@ Label every question (`<pyq-4>`, `<imp-3>`) so the past question index can print
 
 ## The Page-Fill Check
 
-`page_fill.py` renders each page at low resolution, measures how far down the text area the content reaches, and names the topic on each page:
+`page_fill.py` (in `book-memory-bank/Production/Scripts/`) renders each page at low resolution, measures how far down the text area the content reaches, and names the topic on each page:
 
 | Flag | Meaning | Usual fix |
 |---|---|---|

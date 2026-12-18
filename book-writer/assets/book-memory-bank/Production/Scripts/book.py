@@ -10,7 +10,7 @@ Commands:
     voice FILE [FILE]    Learn the author's style from their own writing
     continuity           Check the story against the continuity ledger
     lint                 Run Vale and Harper if they are installed
-    export [docx|epub|all] [--draft]   Build the finished book
+    export [docx|epub|pdf|all] [--draft]   Build the finished book
 
 Needs only Python 3.8+. Reading commands never change a chapter.
 Pattern lists are adapted from open-source projects credited in
@@ -807,7 +807,8 @@ def command_check(_args):
 
 
 OPTIONAL_TOOLS = [
-    ("pandoc", "Word and EPUB export", "https://pandoc.org/installing.html"),
+    ("pandoc", "Word, EPUB and PDF export", "https://pandoc.org/installing.html"),
+    ("typst", "Print-ready PDF export", "https://typst.app/open-source/"),
     ("vale", "Style checks in your editor", "https://vale.sh/docs/install"),
     ("harper-cli", "Private offline grammar checks", "https://github.com/Automattic/harper"),
     ("epubcheck", "EPUB validation before upload", "https://www.w3.org/publishing/epubcheck/"),
@@ -929,6 +930,72 @@ def build_epub(draft):
     print(f"EPUB ready: {target}")
 
 
+def typst_string(value):
+    return json.dumps(value, ensure_ascii=False)
+
+
+PDF_STYLES = {
+    # Running heads, contents page, chapter start and body text for each kind of book.
+    "fiction": 'heads: "author-title", contents: false',
+    "nonfiction": 'heads: "title-chapter", contents: true',
+    "early-reader": 'heads: none, contents: false, size: 15pt, leading: .8em, justify: false',
+}
+
+
+def build_pdf(draft, trim="5.5x8.5", recto=False, style="fiction", check=True):
+    """Print-ready PDF from the Markdown chapters, set with Production/Print/trade.typ."""
+    if not shutil.which("typst"):
+        raise BookError("PDF export needs Typst: https://typst.app/open-source/. Your files were not changed.")
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)", trim)
+    if not match:
+        raise BookError(f"Trim size '{trim}' should look like 5.5x8.5 (width x height in inches).")
+    run_combine(strict=not draft)
+    template = BANK / "Production" / "Print" / "trade.typ"
+    target = MANUSCRIPT / ("BOOK_DRAFT.pdf" if draft else "BOOK.pdf")
+    # The build folder sits beside Chapters/, so image paths written in chapters still resolve.
+    work = Path(tempfile.mkdtemp(dir=str(PROJECT), prefix=".print-"))
+    try:
+        converted = subprocess.run(["pandoc", str(MANUSCRIPT / "COMBINED.md"), "--from", "markdown", "--to", "typst",
+                                    f"--lua-filter={SCRIPT_DIR / 'page_breaks.lua'}"],
+                                   capture_output=True, text=True, encoding="utf-8", check=False)
+        if converted.returncode:
+            raise BookError("Pandoc could not convert the chapters. Your previous PDF was kept.")
+        load = f'#import {typst_string(os.path.relpath(template, work).replace(os.sep, "/"))}: *\n'
+        (work / "body.typ").write_text(load + converted.stdout, encoding="utf-8")
+        title = brief_field("Title") or PROJECT.name
+        settings = (f"title: {typst_string(title)}, author: {typst_string(brief_field('Author') or '')}, "
+                    f"trim: ({match.group(1)}in, {match.group(2)}in), "
+                    f"chapter-start: {typst_string('recto' if recto or style == 'nonfiction' else 'any')}, {PDF_STYLES[style]}")
+        main = work / "main.typ"
+        main.write_text(f"{load}#show: book.with({settings})\n#include \"body.typ\"\n", encoding="utf-8")
+        output = work / "book.pdf"
+        built = subprocess.run(["typst", "compile", "--root", str(PROJECT), str(main), str(output)],
+                               capture_output=True, text=True, encoding="utf-8", check=False)
+        if built.returncode:
+            raise BookError("Typst could not build the PDF. Your previous PDF was kept.\n" + built.stderr.strip())
+        if check:
+            report_page_fill(main)
+        os.replace(str(output), str(target))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    print(f"PDF ready: {target}")
+
+
+def report_page_fill(main):
+    sys.path.insert(0, str(SCRIPT_DIR))
+    sys.dont_write_bytecode = True  # keep the author's Scripts folder clean
+    import page_fill
+    try:
+        fills, markers, nofill = page_fill.measure(main, PROJECT, 24)
+    except RuntimeError as error:
+        print(f"Page check skipped: {error}")
+        return
+    problems = [row for row in page_fill.classify(fills, markers, nofill) if row[3] not in ("", "skip")]
+    print(f"Layout: {len(fills)} pages, {len(problems)} to look at.")
+    for page, fill, topic, flag in problems:
+        print(f"  page {page}: {flag} ({fill:.0%} full) in {topic}. {page_fill.ADVICE[flag]}")
+
+
 def command_export(args):
     if not shutil.which("pandoc"):
         raise BookError("Export needs Pandoc: https://pandoc.org/installing.html. Your files were not changed.")
@@ -937,6 +1004,10 @@ def command_export(args):
         build_docx(args.draft)
     if args.format in {"epub", "all"}:
         build_epub(args.draft)
+    if args.format == "pdf" or (args.format == "all" and shutil.which("typst")):
+        build_pdf(args.draft, args.trim, args.recto, args.style)
+    elif args.format == "all":
+        print("PDF skipped: install Typst for a print-ready PDF (https://typst.app/open-source/).")
     return 0
 
 
@@ -962,9 +1033,13 @@ def main(argv=None):
     voice.set_defaults(run=command_voice)
     commands.add_parser("continuity", help="check the continuity ledger").set_defaults(run=command_continuity)
     commands.add_parser("lint", help="run Vale and Harper if installed").set_defaults(run=command_lint)
-    export = commands.add_parser("export", help="build Word and EPUB files")
-    export.add_argument("format", nargs="?", choices=["docx", "epub", "all"], default="docx")
+    export = commands.add_parser("export", help="build Word, EPUB and print PDF files")
+    export.add_argument("format", nargs="?", choices=["docx", "epub", "pdf", "all"], default="docx")
     export.add_argument("--draft", action="store_true", help="allow research flags and write a draft copy")
+    export.add_argument("--trim", default="5.5x8.5", help="PDF page size in inches, width x height (default 5.5x8.5)")
+    export.add_argument("--recto", action="store_true", help="start every chapter on a right-hand page")
+    export.add_argument("--style", choices=sorted(PDF_STYLES), default="fiction",
+                        help="PDF conventions: fiction (default), nonfiction or early-reader")
     export.set_defaults(run=command_export)
 
     args = parser.parse_args(argv)

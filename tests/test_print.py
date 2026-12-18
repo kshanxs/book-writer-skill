@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Tests the print notes template and its page-fill check. Uses only the standard library."""
+"""Tests the print templates, the page-fill check and PDF export. Uses only the standard library."""
 
 import importlib.util
+import json
 import os
 import shutil
 import struct
@@ -13,8 +14,10 @@ import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-TEMPLATE = REPO / "book-writer" / "assets" / "print-notes" / "Book"
-CHECKER = TEMPLATE / "page_fill.py"
+TEMPLATE = REPO / "book-writer" / "assets" / "study-notes" / "Book"
+BANK = REPO / "book-writer" / "assets" / "book-memory-bank"
+CHECKER = BANK / "Production" / "Scripts" / "page_fill.py"
+TRADE = BANK / "Production" / "Print" / "trade.typ"
 
 sys.dont_write_bytecode = True  # keep the template folder free of caches
 spec = importlib.util.spec_from_file_location("page_fill", CHECKER)
@@ -118,6 +121,20 @@ class ClassifyTests(unittest.TestCase):
         report = page_fill.classify({1: 0.9}, [marker(1, "Unit I"), marker(1, "1. Topic")], set())
         self.assertEqual(report[0][2], "Unit I / 1. Topic")
 
+    def test_trade_allows_short_chapter_ends_and_recto_blanks(self):
+        trade = [dict(marker(3, "One"), profile="trade"), dict(marker(7, "Two"), profile="trade")]
+        flags = self.flags({1: 0.4, 2: 1.0, 3: 0.97, 4: 0.99, 5: 0.5, 6: 0.0, 7: 0.97, 8: 0.3}, trade, [1, 2])
+        self.assertEqual(flags, {1: "skip", 2: "skip", 3: "", 4: "", 5: "", 6: "skip", 7: "", 8: ""})
+
+    def test_trade_still_flags_spills_and_gaps(self):
+        trade = [dict(marker(1, "One"), profile="trade"), dict(marker(4, "Two"), profile="trade")]
+        flags = self.flags({1: 0.6, 2: 0.95, 3: 0.05, 4: 0.9}, trade)
+        self.assertEqual(flags, {1: "GAP", 2: "", 3: "SPILL", 4: ""})
+
+    def test_notes_flag_a_blank_page_before_a_topic(self):
+        flags = self.flags({1: 0.9, 2: 0.0, 3: 0.9}, [marker(1, "A"), marker(3, "B")])
+        self.assertEqual(flags[2], "BLANK")
+
     def test_front_matter_and_marked_pages_are_skipped(self):
         flags = self.flags({1: 0.1, 2: 0.2, 3: 0.3}, [marker(2, "A")], [3])
         self.assertEqual(flags, {1: "skip", 2: "GAP", 3: "skip"})
@@ -131,7 +148,7 @@ class TemplateTests(unittest.TestCase):
         shutil.copytree(TEMPLATE, self.root / "Book")
 
     def check(self, main, *args):
-        return subprocess.run([sys.executable, str(self.root / "Book" / "page_fill.py"), main, "--all", *args],
+        return subprocess.run([sys.executable, str(CHECKER), main, "--all", *args],
                               cwd=str(self.root), text=True, encoding="utf-8", capture_output=True, check=False)
 
     def test_sample_builds_and_links_resolve(self):
@@ -184,6 +201,66 @@ class TemplateTests(unittest.TestCase):
             encoding="utf-8")
         result = self.check("Book/test.typ")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+@unittest.skipUnless(shutil.which("typst"), "typst not found")
+class TradeTemplateTests(unittest.TestCase):
+    def test_novel_layout_passes_the_check(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        shutil.copy(TRADE, root / "trade.typ")
+        chapters = "".join(f"= Chapter {n}\n" + "#lorem(90)\n\n" * (n * 4) + "#divider()\n#lorem(60)\n" for n in (1, 2, 3))
+        (root / "main.typ").write_text('#import "trade.typ": *\n#show: book.with(title: "T", author: "A", '
+                                       'dedication: [For M.], chapter-start: "recto", contents: true)\n' + chapters,
+                                       encoding="utf-8")
+        result = subprocess.run([sys.executable, str(CHECKER), "main.typ", "--all"], cwd=str(root), text=True,
+                                encoding="utf-8", capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        starts = subprocess.run(["typst", "eval", "query(<bw-topic>).map(m => m.value.page)", "--in", "main.typ"],
+                                cwd=str(root), text=True, encoding="utf-8", capture_output=True, check=False)
+        if starts.returncode == 0:
+            self.assertTrue(all(page % 2 == 1 for page in json.loads(starts.stdout)), starts.stdout)
+
+
+@unittest.skipUnless(shutil.which("typst") and shutil.which("pandoc"), "typst or pandoc not found")
+class ExportPdfTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        (self.root / "Chapters").mkdir()
+        shutil.copytree(BANK, self.root / "book-memory-bank")
+        self.script = self.root / "book-memory-bank" / "Production" / "Scripts" / "book.py"
+        for n in (1, 2):
+            text = f"# Chapter {n}\n\n" + "The tide came in over the flats. " * 120 + "\n\n---\n\nAfter the *break*.\n"
+            (self.root / "Chapters" / f"Chapter0{n}.md").write_text(text, encoding="utf-8")
+
+    def export(self, *args):
+        return subprocess.run([sys.executable, str(self.script), "export", "pdf", *args], cwd=str(self.root),
+                              text=True, encoding="utf-8", capture_output=True, check=False)
+
+    def test_builds_a_pdf_and_cleans_up(self):
+        result = self.export("--trim", "6x9", "--recto")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.root / "Manuscript" / "BOOK.pdf").read_bytes().startswith(b"%PDF"))
+        self.assertIn("Layout:", result.stdout)
+        leftovers = [p.name for p in self.root.iterdir() if p.name.startswith(".print-")]
+        self.assertEqual(leftovers, [])
+        self.assertEqual(list(self.root.rglob("__pycache__")), [])
+
+    def test_bad_trim_keeps_previous_pdf(self):
+        manuscript = self.root / "Manuscript"
+        manuscript.mkdir()
+        (manuscript / "BOOK.pdf").write_text("PREVIOUS", encoding="utf-8")
+        result = self.export("--trim", "six by nine")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Trim size", result.stderr)
+        self.assertEqual((manuscript / "BOOK.pdf").read_text(encoding="utf-8"), "PREVIOUS")
+
+    def test_research_flags_block_final_but_not_draft(self):
+        (self.root / "Chapters" / "Chapter03.md").write_text("# Three\n\nA date [NEED RESEARCH: year].\n", encoding="utf-8")
+        self.assertEqual(self.export().returncode, 1)
+        self.assertEqual(self.export("--draft").returncode, 0)
+        self.assertTrue((self.root / "Manuscript" / "BOOK_DRAFT.pdf").is_file())
 
 
 class MissingTypstTests(unittest.TestCase):
