@@ -10,10 +10,11 @@ description: |
  - Planning book structure (MVB, short book, full book, literary novel, picture book)
  - Checking continuity or consistency across chapters
  - Humanizing prose, removing AI-sounding patterns or em dashes, matching an author's voice, or running a cold read
- - Compiling a manuscript or exporting it to Word or EPUB
+ - Compiling a manuscript or exporting it to Word, EPUB, or a print-ready PDF
  - Writing a blurb, synopsis, query letter, or logline
  - Starting a spinoff, companion book, prequel, or side story
  - Writing study guides, exam notes, revision guides, or textbooks from a syllabus, with past question indexes and labelled diagrams
+ - Laying out a printed book for any genre: trim size, margins, chapter openers, running heads, figures, and a page-fill check
  - Any request involving book chapters, manuscripts, or story development
 
  Provides specialized guidelines to write like a master author while maintaining an automated book memory bank to preserve context across sessions. Includes children's book writing, parallel chapter workflows, and multi-genre support.
@@ -48,6 +49,8 @@ This skill has many reference files. Do NOT pre-load them all. Use **lazy loadin
 | `references/popscience_history_rules.md` | Writing or reviewing popular-science, technical history, or narrative non-fiction |
 | `references/study_guide_craft.md` | Only for study guides, exam notes, revision guides, or textbooks |
 | `references/illustration_workflow.md` | Only when planning, generating, or reviewing labelled diagrams and figures |
+| `references/print_layout.md` | Building or checking a print PDF, or choosing trim size, margins, and page layout for any genre |
+| `references/reading_author_requests.md` | When a request is short, informal, or points to earlier work ("same as last time") |
 | `Core/world_gita.md` (or `tech_gita.md`) | Reading world technology, magic, or lore rules |
 | Template files | Only when generating the specific document |
 
@@ -60,6 +63,8 @@ This skill has many reference files. Do NOT pre-load them all. Use **lazy loadin
 2. `book-memory-bank/Style/style_guide.md`
 3. The genre reference (children's, popular science, historical)
 4. The defaults in `references/author_rules.md`
+
+**Informal requests.** Short requests ("it drags", "make it punchier", "same as last time", "print ready") have precise meanings and imply a level of editing. Read `references/reading_author_requests.md` before asking a question that the request or earlier work already answers.
 
 **File names.** Use `Chapters/Prologue.md`, `Chapters/Chapter01.md`, `Chapters/Interlude01.md` (read after Chapter 1), and `Chapters/Epilogue.md`. Use `Outlines/Chapter_Outlines/Chapter01_Outline.md` for outlines.
 
@@ -81,7 +86,7 @@ python3 book-memory-bank/Production/Scripts/book.py check
 | `voice sample.md` | Learn the author's style from their own writing |
 | `continuity` | Compare the chapters with `Core/continuity_ledger.md` |
 | `lint` | Run Vale and Harper if installed |
-| `export docx`, `epub`, or `all` | Build the book. Add `--draft` to allow research flags |
+| `export docx`, `epub`, `pdf`, or `all` | Build the book. Add `--draft` to allow research flags. For `pdf`, add `--trim 6x9`, `--style nonfiction` or `--recto` |
 
 These commands never edit a chapter. Audit hits are prompts to read, not proof of AI writing, so never describe them as a detector result. If Python is unavailable, apply `references/humanizing_prose.md` by judgment.
 
@@ -124,7 +129,8 @@ When the user asks to outline or write chapters:
 ### 3. Compilation
 If the user asks YOU (the AI) to compile or combine the book (rather than running the included scripts themselves):
 1. Determine the OS. On Mac/Linux run `book-memory-bank/Production/Scripts/combine_chapters.sh`. On Windows run `powershell -NoProfile -ExecutionPolicy Bypass -File book-memory-bank/Production/Scripts/combine_chapters.ps1`.
-2. For a finished file, run `book.py export docx`, `epub`, or `all`. A final build stops on open `[NEED RESEARCH]` flags. Use `--draft` only when the author wants a review copy, which is saved as `BOOK_DRAFT`.
+2. For a finished file, run `book.py export docx`, `epub`, `pdf`, or `all`. A final build stops on open `[NEED RESEARCH]` flags. Use `--draft` only when the author wants a review copy, which is saved as `BOOK_DRAFT`.
+   - For print, read `references/print_layout.md` first: settle the trim size and style with the author (`--trim`, `--style fiction|nonfiction|early-reader`, `--recto`), then report every layout problem the export prints and fix it with that file's Section 5. `pdf` needs Pandoc and Typst; picture books and other spread-by-spread books need a different route (Section 1 of that file).
 3. Report every warning the script prints, including skipped files and missing chapter numbers. If it stops on duplicate chapter numbers, ask the author which file is current.
 4. If the scripts cannot run, combine the files with a shell command in reading order and save `Manuscript/COMBINED.md`. **Never retype or regenerate the manuscript through the model**, because that can silently change or truncate the author's text.
 
@@ -200,6 +206,7 @@ When the book teaches a syllabus or prepares readers for an exam:
 2. Research past questions alongside the subject, and write each topic to the fixed skeleton in that file. Skip the Scene Tension Map, dialogue passes, and cold reads.
 3. For diagrams, read `references/illustration_workflow.md`. Plan each figure with exact labels, pick an image model or vector drawing per figure, and review every generated image label by label before it enters the book.
 4. Before a restyle or redesign, build it separately and let the author compare both versions.
+5. For the PDF, read `references/print_layout.md`, copy `assets/study-notes/Book/` into the project root and write the notes in Typst. Every topic starts on a new page, every page is full, and figures stay with their answers. After each build, run `python3 book-memory-bank/Production/Scripts/page_fill.py Book/main.typ` and fix what it reports before showing the author.
 
 ## Boundary Protocol (Synergy with Research Dojo)
 When operating in a project with both `book-writer` and `research-dojo` installed:

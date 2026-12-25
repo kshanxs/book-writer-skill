@@ -513,6 +513,35 @@ python3 book-memory-bank/Production/Scripts/book.py check
 
 > AI creates `Manuscript/BOOK.docx` and `BOOK.epub` with Pandoc. A final build stops while `[NEED RESEARCH]` flags remain. Ask for a **draft export** to get a `BOOK_DRAFT` copy for beta readers.
 
+**You:** *"Make it print ready, like a real paperback."*
+
+> AI agrees the trim size and style with you, then runs `book.py export pdf`. You get `Manuscript/BOOK.pdf` with a title and copyright page, chapters opening on new pages, running heads, page numbers, visible scene breaks and no stranded lines, plus a list of any pages that need a look.
+
+```bash
+python3 book-memory-bank/Production/Scripts/book.py export pdf --trim 6x9 --style nonfiction
+```
+
+Styles: `fiction` (default), `nonfiction` and `early-reader`. The PDF needs [Typst](https://typst.app/open-source/) as well as Pandoc. Trim sizes, margins and the rules for each genre are in `references/print_layout.md`.
+
+---
+
+## Study Guides & Exam Notes
+
+**You:** *"Make exam notes from this syllabus, enough for overnight preparation, not a complete book."*
+
+> AI settles the scope (syllabus, exam pattern, exam date), says how many pages to expect, researches past questions, and writes question-led notes: each past question in a box with its answer directly below, then the likely questions, a one-mark bank and a last-hour sheet.
+
+**You:** *"Same PDF structure as my last notes. New topic from the top of the page, and fill every page."*
+
+> AI reuses the earlier book's layout and diagram style, builds the PDF from the Typst template in `assets/study-notes/`, and runs the page-fill check after every build. Short pages are filled with real content from the same topic, and figures stay with their answers.
+
+```bash
+typst compile --root . Book/main.typ Manuscript/BOOK.pdf
+python3 book-memory-bank/Production/Scripts/page_fill.py Book/main.typ --budget 40
+```
+
+The check lists every page that spills, ends short, leaves a gap or is blank, with the topic it belongs to. See [the template's guide](../book-writer/assets/study-notes/README.md).
+
 ---
 
 ## Your Project README
@@ -549,6 +578,7 @@ A `README.md` is generated in your project root on initialization — title, bad
 | `"Review all chapters in parallel"` | Launches background agents to edit/review drafted chapters |
 | `"Compile the book"` | AI combines chapters in reading order and saves to `Manuscript/` |
 | `"Export the book"` | Builds Word and EPUB files |
+| `"Make it print ready"` | Builds a typeset print PDF and reports layout problems |
 | `"Check the book"` | Runs every automated check |
 | `"Humanize chapter [N]"` | Audits and gently revises AI-sounding prose |
 | `"Learn my voice from ./file.md"` | Builds your style baseline |
@@ -562,6 +592,8 @@ A `README.md` is generated in your project root on initialization — title, bad
 | `"Write a query letter"` | Generates query letter from memory bank |
 | `"Give me a logline"` | 25–30 word high-concept sentence |
 | `"What chapter are we on?"` | AI reports current progress |
+| `"Make exam notes from my syllabus"` | Study guide with past questions, answers and a linked index |
+| `"Every page should be full"` | Runs the page-fill check and fills or trims each flagged topic |
 | `"In this scene, [speaker] calls him just '[name]'"` | Override address register for a scene |
 
 ---
@@ -601,6 +633,8 @@ Everything this skill can do, at a glance:
 | **Publishing** | Query letter, back-cover blurb, 1-page synopsis, logline — all auto-generated from memory bank |
 | **Memory** | Automatic Book Memory Bank — projectbrief, story structure, characters/world, active context, progress, style guide |
 | **Updates** | Auto-triggered after chapters, outlines, or on-demand; comprehensive audit with file-by-file change reports |
-| **Compilation** | Safe Word and EPUB export on Mac, Linux, and Windows |
+| **Compilation** | Safe Word, EPUB and print-ready PDF export on Mac, Linux, and Windows |
+| **Print Layout** | Trim sizes, margins and page rules for every genre; typeset PDF export with fiction, non-fiction and early-reader styles; page-fill check |
+| **Study Guides** | Exam notes with past question index, Typst study-notes template, illustration workflow |
 | **Documentation** | Auto-generated README with badges, progress tracking, scope table, character list, sources |
 

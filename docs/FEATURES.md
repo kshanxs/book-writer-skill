@@ -67,6 +67,11 @@
 | **Publishing Toolkit** | Generate blurb, synopsis, query letter, logline from memory bank |
 | **Study Guides & Exam Notes** | Syllabus-driven notes with a fixed topic skeleton and a linked past question index |
 | **Illustration Workflow** | Figures planned with exact labels, drawn by image model or SVG, and reviewed label by label |
+| **Print-Ready PDF** | `export pdf` typesets the chapters at any trim size with fiction, non-fiction or early-reader conventions |
+| **Print Layout Guide** | Trim, margins, chapter openers, running heads and page rules for every genre, plus printer requirements |
+| **Page-Fill Check** | Flags stranded chapter endings, gaps and stray blank pages, with the chapter on each page |
+| **Study Notes Template** | Typst layout with a topic per page, question boxes, inline figures and linked page numbers |
+| **Request Reading Guide** | What informal requests mean, which level of editing they ask for, when to ask, and genre defaults |
 
 </td>
 </tr>
