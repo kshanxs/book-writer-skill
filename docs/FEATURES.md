@@ -65,6 +65,8 @@
 | **Research Tracker** | Structured `[NEED RESEARCH]` log prevents unverified facts shipping |
 | **Beta Reader Log** | Chapter-by-chapter feedback tracking with status and actions |
 | **Publishing Toolkit** | Generate blurb, synopsis, query letter, logline from memory bank |
+| **Study Guides & Exam Notes** | Syllabus-driven notes with a fixed topic skeleton and a linked past question index |
+| **Illustration Workflow** | Figures planned with exact labels, drawn by image model or SVG, and reviewed label by label |
 
 </td>
 </tr>
